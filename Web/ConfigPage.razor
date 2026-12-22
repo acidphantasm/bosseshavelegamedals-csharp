@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using MudBlazor
 @using Microsoft.AspNetCore.Components.Web
+@using System.Security.Cryptography
 @attribute [Authorize(Policy = "Administrator")]
 @inject LegaMedalsModConfig Config
 @inject ConfigProvider Provider
@@ -12,7 +13,7 @@
 <PageTitle>Bosses Have Lega Medals</PageTitle>
 
 <HeadContent>
-    <link rel="stylesheet" href="/acidphantasm-bosseshavelegamedals/config.css" />
+    <link rel="stylesheet" href="@_stylesheetUrl" />
 </HeadContent>
 
 <section class="sic-page sic-main mod-settings" aria-labelledby="settings-title">
@@ -55,11 +56,21 @@
     private double Chance { get; set; }
     private bool IncludeFollowers { get; set; }
     private bool _saving;
+    private string _stylesheetUrl = "/acidphantasm-bosseshavelegamedals/config.css";
 
     protected override void OnInitialized()
     {
         Chance = Math.Clamp(Config.LegaMedalChance, 0, 100);
         IncludeFollowers = Config.IncludeFollowers;
+
+        var modDirectory = Path.GetDirectoryName(typeof(ConfigProvider).Assembly.Location);
+        var stylesheetPath = Path.Combine(modDirectory!, "wwwroot", "config.css");
+        if (File.Exists(stylesheetPath))
+        {
+            using var stylesheet = File.OpenRead(stylesheetPath);
+            var version = Convert.ToHexString(SHA256.HashData(stylesheet));
+            _stylesheetUrl += $"?v={version}";
+        }
     }
 
     private async Task SaveAsync()
