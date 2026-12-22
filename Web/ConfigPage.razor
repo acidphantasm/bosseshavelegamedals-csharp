@@ -1,0 +1,85 @@
+@page "/bosseshavelegamedals"
+@namespace BossesHaveLegaMedals
+@layout SPTarkov.Server.Web.Layout.BaseMudBlazorLayout
+@using Microsoft.AspNetCore.Authorization
+@using MudBlazor
+@using Microsoft.AspNetCore.Components.Web
+@attribute [Authorize(Policy = "Administrator")]
+@inject LegaMedalsModConfig Config
+@inject ConfigProvider Provider
+@inject ISnackbar Snackbar
+
+<PageTitle>Bosses Have Lega Medals</PageTitle>
+
+<HeadContent>
+    <link rel="stylesheet" href="/acidphantasm-bosseshavelegamedals/config.css" />
+</HeadContent>
+
+<section class="sic-page sic-main mod-settings" aria-labelledby="settings-title">
+    <header class="settings-header">
+        <h1 id="settings-title" class="settings-title">Bosses Have Lega Medals</h1>
+    </header>
+
+    <MudPaper Class="settings-card" Elevation="0">
+
+        <div class="settings-section">
+            <div class="settings-row">
+                <div>
+                    <div class="settings-label">Drop chance</div>
+                    <p class="settings-description">Chance to roll a Lega Medal for each eligible bot.</p>
+                </div>
+                <div class="settings-control settings-control-numeric">
+                    <MudNumericField T="double" aria-label="Drop chance in percent" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End" AdornmentText="%" Min="0" Max="100" @bind-Value="Chance" Disabled="_saving" />
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <div>
+                    <div class="settings-label">Include followers</div>
+                    <p class="settings-description">Apply the same chance to followers and bosses.</p>
+                </div>
+                <div class="settings-control">
+                    <MudSwitch T="bool" aria-label="Include followers" @bind-Value="IncludeFollowers" Disabled="_saving" Color="Color.Warning" />
+                </div>
+            </div>
+        </div>
+
+        <footer class="settings-actions">
+            <p class="settings-note">Saved settings apply to newly generated bots.</p>
+            <MudButton Class="sic-btn sic-btn-primary settings-save" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="_saving">@(_saving ? "Saving…" : "Save settings")</MudButton>
+        </footer>
+    </MudPaper>
+</section>
+
+@code {
+    private double Chance { get; set; }
+    private bool IncludeFollowers { get; set; }
+    private bool _saving;
+
+    protected override void OnInitialized()
+    {
+        Chance = Math.Clamp(Config.LegaMedalChance, 0, 100);
+        IncludeFollowers = Config.IncludeFollowers;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+
+        _saving = true;
+
+        try
+        {
+            await Provider.SaveAsync(Chance, IncludeFollowers);
+            Snackbar.Add("Settings saved.", Severity.Success);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Snackbar.Add("Could not save settings. Check that config.json is writable.", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

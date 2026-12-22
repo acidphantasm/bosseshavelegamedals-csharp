@@ -1,8 +1,9 @@
 ﻿namespace BossesHaveLegaMedals;
 
 using SPTarkov.Server.Core.Models.Spt.Mod;
+using SPTarkov.Server.Web;
 
-public record ModMetadata : IModMetadata
+public record ModMetadata : IModMetadata, IModBlazorMetadata
 {
     public string ModGuid { get; init; } = "com.acidphantasm.bosseshavelegamedals";
     public string Name { get; init; } = "Bosses Have Lega Medals";
@@ -14,5 +15,8 @@ public record ModMetadata : IModMetadata
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
     public string? Url { get; init; }
     public bool HasPrepatcher { get; init; }
+    public string? WWWRootUrl { get; init; }
+    public string? HomePage { get; init; } = "/bosseshavelegamedals";
+    public string? HomePageDescription { get; init; } = "Configure the Lega Medal drop chance for bosses.";
     public string License { get; init; } = "MIT";
 }
